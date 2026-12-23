@@ -25,15 +25,8 @@
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="apple-touch-icon" href="images/logo.png" />
 
-  <!-- Performance: Spline 3D Robot -->
-  <link rel="preconnect" href="https://unpkg.com" crossorigin />
-  <link rel="preconnect" href="https://prod.spline.design" crossorigin />
+  <!-- Performance -->
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
-
-  <script
-    type="module"
-    src="https://unpkg.com/@splinetool/viewer@1.12.98/build/spline-viewer.js"
-  ></script>
 
   <!-- Open Graph: Facebook, LinkedIn and other social previews -->
   <meta property="og:type" content="website" />
@@ -124,16 +117,18 @@
       <section class="hero" id="top">
         <div class="vl"></div>
         <div id="stage">
-          <div class="sl" id="sl"><i></i><span>Loading 3D</span></div>
-          <!-- 3D robot: same scene as your SplineScene component. Replace the url to use your own scene. -->
-          <spline-viewer
+          <!-- Header visual: was the 3D Spline robot, now a static image for faster/lighter load.
+               Put the file at images/header-bg.png (or change the src below). -->
+          <img
             id="robot"
+            src="images/header-bg.png"
+            alt="Kalamesh — branding, visual experience studio"
             loading="eager"
-            url="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
-          ></spline-viewer>
+            decoding="async"
+          />
         </div>
         <div class="hl">
-          <p class="eye">✦ 2026 — Brand · Marketing · Visualisation Studio</p>
+          <p class="eye">Marketing, Branding and Visual Studio</p>
           <h1>
             <span class="ln"><b>Building</b></span
             ><span class="ln"><b>What</b></span

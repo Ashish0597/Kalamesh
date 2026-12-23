@@ -734,12 +734,6 @@ button {
   pointer-events: auto;
   justify-content: center;
 }
-#stage spline-viewer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  z-index: 2;
-}
 .about .w {
   opacity: 0.28;
 }
@@ -760,18 +754,6 @@ button {
     margin-top: 32px;
   }
 }
-.sl {
-  position: absolute;
-  inset: 0;
-  place-items: center;
-  text-align: center;
-  padding: 20px;
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  line-height: 1.8;
-}
-
 /* ===== v4: bright editorial palette + water cursor ===== */
 .pc:hover small,
 .pc:hover p {
@@ -837,10 +819,6 @@ button {
   mask-image: none;
   overflow: hidden;
 }
-#stage spline-viewer {
-  height: calc(100% + 70px);
-}
-
 /* ===== v8: performance ===== */
 
 /* ===== v9: normal cursor, rotating text badge, richer principle cards ===== */
@@ -1036,9 +1014,6 @@ body {
 .scr {
   color: var(--grey);
 }
-.sl {
-  color: var(--grey);
-}
 .mq {
   background: var(--black);
   color: var(--white);
@@ -1187,14 +1162,53 @@ body {
   background: var(--white);
 }
 
-/* ===== 3D robot loader + reveal (hero) ===== */
+/* ================================================================
+   HERO: full-screen background image (images/header-bg.png, 1920x1080)
+   The text is placed from the artwork itself: headline sits above the
+   red horizontal line, paragraph + link sit below it, on any screen.
+   ================================================================ */
+.hero {
+  /* --s = how much the image is scaled to cover the screen */
+  --s: max(100vw / 1920, 100svh / 1080);
+  /* position of the artwork's red lines and robot on the current screen */
+  --line-y: calc(50svh + 137 * var(--s));
+  --left: max(var(--pad), calc(100vw - 1765 * var(--s)));
+  --robot-x: calc(100vw - 670 * var(--s));
+  --h1: min(
+    7.2vw,
+    200px,
+    calc((var(--line-y) - 176px) / 3.76),
+    calc((var(--robot-x) - var(--left)) / 5.9)
+  );
+  display: block;
+  height: 100svh;
+  min-height: 0;
+  padding: 0;
+  background: #000;
+}
+.hero .vl {
+  display: none; /* the artwork already has this line */
+}
+#stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  pointer-events: none;
+}
 #robot {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
-  height: calc(100% + 70px);
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 50%;
   opacity: 0;
-  transform: translateY(14px) scale(0.98);
+  transform: scale(1.03);
   transition:
     opacity 0.9s var(--e),
     transform 1.2s var(--e);
@@ -1203,23 +1217,130 @@ body {
   opacity: 1;
   transform: none;
 }
-.sl {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  transition: opacity 0.5s var(--e);
+/* desktop: hides the small K logo inside the image (the menu already has one,
+   and it was getting half cut behind the menu). Phones: dark fade behind text. */
+#stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at calc(100vw - 165 * var(--s)) calc(50svh - 430 * var(--s)),
+    #000 calc(46 * var(--s)),
+    transparent calc(75 * var(--s))
+  );
 }
-.sl i {
-  width: 38px;
-  height: 38px;
-  border: 2px solid #0000001f;
-  border-top-color: var(--red);
-  border-radius: 50%;
-  animation: spin 0.9s linear infinite;
+.hero .hl {
+  max-width: none;
+  padding: calc(var(--line-y) - 3.76 * var(--h1) - 58px) var(--pad) 0
+    var(--left);
 }
-.sl.gone {
-  opacity: 0;
-  visibility: hidden;
+.hero .eye {
+  line-height: 14px;
+  margin-bottom: 20px;
+}
+.hero .hl h1 {
+  font-size: var(--h1);
+  color: var(--white);
+}
+.hero .hd {
+  color: #d6d6d6;
+  margin-top: 48px;
+  max-width: 27em;
+  font-size: clamp(16px, 1.05vw, 24px);
+}
+.hero .tl {
+  color: var(--white);
+  margin-top: 24px;
+}
+.hero .tag {
+  left: var(--left);
+}
+.hero .scr {
+  color: var(--white);
+}
+@media (max-height: 760px) {
+  .hero .hd {
+    margin-top: 40px;
+  }
+  .hero .tl {
+    margin-top: 16px;
+  }
+  .hero .tag,
+  .hero .scr {
+    display: none;
+  }
+}
+
+/* portrait screens (phones, tablets): robot on top, text at the bottom */
+@media (max-aspect-ratio: 1/1) {
+  .hero {
+    --h1: min(13.5vw, 7.6svh, 110px);
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 100svh;
+    padding: 110px var(--pad) 36px;
+  }
+  .hero .hl {
+    order: 0;
+    padding: 0;
+  }
+  .hero .eye {
+    font-size: clamp(8px, 2.5vw, 12px);
+    letter-spacing: 0.24em;
+    white-space: nowrap;
+    margin-bottom: 14px;
+  }
+  #robot {
+    object-position: 98% 50%;
+  }
+  #stage::after {
+    background:
+      linear-gradient(#000 12.5%, transparent 19%),
+      linear-gradient(to top, #000 22%, #000000b8 46%, transparent 68%);
+  }
+  .hero .hd {
+    margin-top: 18px;
+    font-size: clamp(14px, 2vw, 18px);
+    max-width: min(27em, calc(100% - 60px)); /* keeps clear of WhatsApp button */
+  }
+  .hero .tl {
+    margin-top: 18px;
+  }
+  .hero .tag,
+  .hero .scr {
+    display: none;
+  }
+}
+
+/* short landscape screens (phone turned sideways) */
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  .hero {
+    --h1: clamp(30px, 11svh, 56px);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 100svh;
+    padding: 84px var(--pad) 24px;
+  }
+  .hero .hl {
+    padding: 0;
+  }
+  .hero .eye {
+    margin-bottom: 10px;
+  }
+  .hero .hd {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .hero .tl {
+    margin-top: 12px;
+  }
+  #stage::after {
+    background: linear-gradient(to right, #000 45%, transparent 72%);
+  }
 }

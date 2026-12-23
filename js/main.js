@@ -72,38 +72,13 @@ $$("[data-tilt]").forEach((el) => {
   );
 });
 
-/* Spline robot: <spline-viewer id="robot"> sits in the HTML so it starts loading immediately.
-   Here we only reveal it when ready, hide the "Built with Spline" badge and cap the pixel ratio. */
+/* Hero visual: <img id="robot"> — reveal with the same fade/slide-up once it has loaded. */
 (function () {
-  const v = $("#robot"),
-    sl = $("#sl");
-  if (!v || !sl) return;
-  let done = false;
-  const ready = () => {
-    if (done) return;
-    done = true;
-    try {
-      v._spline._renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-    } catch {
-      /* optional optimisation, safe to skip */
-    }
-    v.classList.add("ready");
-    sl.classList.add("gone");
-  };
-  v.addEventListener("load-complete", ready);
-  let n = 0;
-  const t = setInterval(() => {
-    const l = v.shadowRoot && v.shadowRoot.querySelector("#logo");
-    if (l) l.remove();
-    if (l || ++n > 120) clearInterval(t);
-  }, 250);
-  setTimeout(() => {
-    if (done) return;
-    if (customElements.get("spline-viewer")) ready();
-    else
-      sl.querySelector("span").textContent =
-        "3D could not load (check internet)";
-  }, 12000);
+  const v = $("#robot");
+  if (!v) return;
+  const ready = () => v.classList.add("ready");
+  if (v.complete) ready();
+  else v.addEventListener("load", ready, { once: true });
 })();
 
 /* split words */
